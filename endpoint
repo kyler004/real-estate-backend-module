@@ -1,0 +1,243 @@
+# Résumé des Routes API - Plateforme de Location Immobilière
+
+**Base URL**: `http://127.0.0.1:8000/api`
+
+---
+
+## 1. AUTHENTIFICATION
+
+| Méthode | Route | Auth | Description |
+|---------|-------|------|-------------|
+| POST | `/auth/register/` | ❌ | Inscription d'un nouvel utilisateur (TENANT/LANDLORD) |
+| POST | `/auth/login/` | ❌ | Connexion et obtention des tokens JWT |
+| POST | `/auth/refresh/` | ❌ | Rafraîchir le token d'accès |
+| GET | `/auth/me/` | ✅ | Obtenir son profil utilisateur |
+| PATCH | `/auth/me/` | ✅ | Modifier son profil |
+| POST | `/auth/me/password/` | ✅ | Changer son mot de passe |
+
+---
+
+## 2. GESTION DES UTILISATEURS (ADMIN)
+
+| Méthode | Route | Auth | Description |
+|---------|-------|------|-------------|
+| GET | `/auth/admin/users/` | 🔑 Admin | Lister tous les utilisateurs |
+| GET | `/auth/admin/users/?role=LANDLORD` | 🔑 Admin | Filtrer par rôle |
+| GET | `/auth/admin/users/?search=terme` | 🔑 Admin | Rechercher un utilisateur |
+| POST | `/auth/admin/users/{userId}/suspend/` | 🔑 Admin | Suspendre un utilisateur |
+| POST | `/auth/admin/users/{userId}/activate/` | 🔑 Admin | Réactiver un utilisateur |
+
+---
+
+## 3. ÉQUIPEMENTS (AMENITIES)
+
+| Méthode | Route | Auth | Description |
+|---------|-------|------|-------------|
+| GET | `/amenities/` | ❌ | Lister tous les équipements disponibles |
+| POST | `/amenities/` | 🔑 Admin | Créer un nouvel équipement |
+
+**Catégories**: `INTERIOR`, `EXTERIOR`, `SECURITY`, `SERVICES`
+
+---
+
+## 4. ANNONCES (PROPERTIES)
+
+### Routes Publiques
+
+| Méthode | Route | Auth | Description |
+|---------|-------|------|-------------|
+| GET | `/properties/` | ❌ | Lister toutes les annonces publiées |
+| GET | `/properties/{id}/` | ❌ | Détails d'une annonce |
+| GET | `/properties/{id}/similar/` | ❌ | Annonces similaires |
+
+### Filtres Disponibles
+- `?city=Yaoundé` - Filtrer par ville
+- `?type=APARTMENT` - Filtrer par type (APARTMENT, HOUSE, STUDIO, VILLA, OFFICE, COMMERCIAL)
+- `?min_price=300000&max_price=600000` - Fourchette de prix
+- `?furnished=true` - Meublé ou non
+- `?number_of_bedrooms=2` - Nombre de chambres
+- `?number_of_bathrooms=1` - Nombre de salles de bain
+- `?search=centre-ville` - Recherche textuelle
+- `?ordering=-created_at` - Tri (créé, prix, surface)
+
+### Routes Propriétaire
+
+| Méthode | Route | Auth | Description |
+|---------|-------|------|-------------|
+| POST | `/properties/` | ✅ Landlord | Créer une nouvelle annonce |
+| PATCH | `/properties/{id}/` | ✅ Owner | Modifier une annonce |
+| DELETE | `/properties/{id}/` | ✅ Owner | Supprimer une annonce |
+| GET | `/properties/my_properties/` | ✅ Landlord | Mes annonces |
+| POST | `/properties/{id}/upload_photos/` | ✅ Owner | Uploader des photos |
+| DELETE | `/properties/{id}/photos/{photoId}/` | ✅ Owner | Supprimer une photo |
+
+### Routes Admin
+
+| Méthode | Route | Auth | Description |
+|---------|-------|------|-------------|
+| GET | `/properties/admin/properties/pending/` | 🔑 Admin | Annonces en attente |
+| POST | `/properties/admin/properties/{id}/approve/` | 🔑 Admin | Approuver une annonce |
+| POST | `/properties/admin/properties/{id}/reject/` | 🔑 Admin | Rejeter une annonce |
+
+---
+
+## 5. FAVORIS
+
+| Méthode | Route | Auth | Description |
+|---------|-------|------|-------------|
+| GET | `/favorites/` | ✅ | Lister mes favoris |
+| POST | `/favorites/` | ✅ | Ajouter une annonce aux favoris |
+| DELETE | `/favorites/{id}/` | ✅ | Retirer des favoris |
+
+**Body pour ajout**: `{ "property_id": 1 }`
+
+---
+
+## 6. MESSAGES
+
+| Méthode | Route | Auth | Description |
+|---------|-------|------|-------------|
+| GET | `/messages/` | ✅ | Tous mes messages |
+| GET | `/messages/inbox/` | ✅ | Boîte de réception |
+| GET | `/messages/sent/` | ✅ | Messages envoyés |
+| POST | `/messages/` | ✅ | Envoyer un message |
+| POST | `/messages/{id}/mark_as_read/` | ✅ | Marquer comme lu |
+| GET | `/messages/unread_count/` | ✅ | Nombre de non lus |
+
+**Body pour envoi**: 
+```json
+{
+  "property_id": 1,
+  "subject": "Demande d'informations",
+  "content": "Votre message (min 20 caractères)"
+}
+```
+
+---
+
+## 7. SIGNALEMENTS (REPORTS)
+
+| Méthode | Route | Auth | Description |
+|---------|-------|------|-------------|
+| GET | `/reports/` | ✅ | Mes signalements |
+| POST | `/reports/` | ✅ | Signaler une annonce/utilisateur |
+| POST | `/reports/{id}/resolve/` | 🔑 Admin | Résoudre un signalement |
+| POST | `/reports/{id}/dismiss/` | 🔑 Admin | Rejeter un signalement |
+
+**Raisons disponibles**: `FRAUD`, `INAPPROPRIATE`, `DUPLICATE`, `WRONG_INFO`, `SPAM`, `OTHER`
+
+**Body pour signaler une annonce**:
+```json
+{
+  "property": 5,
+  "reason": "FRAUD",
+  "description": "Description du problème"
+}
+```
+
+**Body pour signaler un utilisateur**:
+```json
+{
+  "reported_user": 10,
+  "reason": "INAPPROPRIATE",
+  "description": "Description du comportement"
+}
+```
+
+---
+
+## LÉGENDE
+
+- ❌ : Aucune authentification requise
+- ✅ : Authentification requise (Bearer Token)
+- 🔑 Admin : Rôle administrateur requis
+- ✅ Owner : Propriétaire de la ressource
+- ✅ Landlord : Rôle propriétaire requis
+
+---
+
+## AUTHENTIFICATION
+
+Toutes les routes nécessitant une authentification requièrent un header:
+```
+Authorization: Bearer {votre_access_token}
+```
+
+Obtenu via la route `/auth/login/` qui retourne:
+```json
+{
+  "access": "token_jwt_access",
+  "refresh": "token_jwt_refresh"
+}
+```
+
+---
+
+## TYPES DE PROPRIÉTÉS
+
+- `APARTMENT` - Appartement
+- `HOUSE` - Maison
+- `STUDIO` - Studio
+- `VILLA` - Villa
+- `OFFICE` - Bureau
+- `COMMERCIAL` - Local commercial
+
+---
+
+## STATUTS D'ANNONCE
+
+- `PENDING` - En attente de validation
+- `APPROVED` - Approuvée et visible
+- `REJECTED` - Rejetée
+- `ARCHIVED` - Archivée
+
+---
+
+## RÔLES UTILISATEUR
+
+- `TENANT` - Locataire
+- `LANDLORD` - Propriétaire
+- `ADMIN` - Administrateur
+
+---
+
+## VALIDATIONS IMPORTANTES
+
+### Inscription
+- Email valide requis
+- Mot de passe et confirmation doivent correspondre
+- Téléphone format: `237XXXXXXXXX`
+
+### Messages
+- Contenu minimum: 20 caractères
+- Subject requis
+
+### Annonces
+- Prix positifs uniquement
+- Surface positive
+- Adresse avec ville requise
+- Status par défaut: `PENDING`
+
+---
+
+## SCÉNARIOS D'UTILISATION COURANTS
+
+### 1. Inscription et Connexion
+```
+POST /auth/register/ → POST /auth/login/ → GET /auth/me/
+```
+
+### 2. Recherche et Favoris
+```
+GET /properties/?city=Yaoundé → GET /properties/1/ → POST /favorites/
+```
+
+### 3. Publier une Annonce
+```
+POST /properties/ → POST /properties/1/upload_photos/ → Admin approuve
+```
+
+### 4. Contact Propriétaire
+```
+GET /properties/1/ → POST /messages/ → Propriétaire: GET /messages/inbox/
+```

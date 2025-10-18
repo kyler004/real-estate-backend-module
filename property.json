@@ -1,0 +1,25 @@
+{
+  "title": "Bel appartement 2 pièces centre-ville",
+  "description": "Magnifique appartement meublé proche des commerces.",
+  "type": "APARTMENT",
+  "surface": 45,
+  "number_of_rooms": 2,
+  "number_of_bedrooms": 1,
+  "number_of_bathrooms": 1,
+  "floor": 3,
+  "furnished": true,
+  "monthly_rent": "650.00",
+  "charges": "50.00",
+  "charges_included": false,
+  "deposit": "1300.00",
+  "agency_fees": "650.00",
+  "address": {
+    "street_address": "123 Avenue Charles de Gaulle",
+    "city": "Yaoundé",
+    "postal_code": "00237",
+    "district": "Bastos",
+    "latitude": 3.8667,
+    "longitude": 11.5167
+  },
+  "status": "PENDING"
+}
